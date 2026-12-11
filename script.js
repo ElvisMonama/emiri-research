@@ -1,383 +1,421 @@
 
-document.addEventListener("DOMContentLoaded", function () {
-
-    /* =================================
-       MOBILE NAVIGATION
-    ================================= */
-
-    const menuToggle = document.getElementById("menu-toggle");
-    const navigation = document.getElementById("navigation");
-
-    if (menuToggle && navigation) {
-
-        menuToggle.addEventListener("click", function () {
-
-            const isOpen = navigation.classList.toggle("active");
-
-            menuToggle.setAttribute("aria-expanded", isOpen);
-            menuToggle.innerHTML = isOpen ? "&times;" : "☰";
-
-        });
-
-        navigation.querySelectorAll("a").forEach(function (link) {
-
-            link.addEventListener("click", function () {
-
-                navigation.classList.remove("active");
-
-                menuToggle.setAttribute("aria-expanded", "false");
-                menuToggle.innerHTML = "☰";
-
-            });
-
-        });
-    }
+/* =========================================
+   EMIRI RESEARCH
+   RESPONSIVE WEBSITE JAVASCRIPT
+========================================= */
 
 
-    /* =================================
-       COPYRIGHT YEAR
-    ================================= */
+/* =========================================
+   MOBILE NAVIGATION
+========================================= */
 
-    const year = document.getElementById("current-year");
+const menuToggle = document.getElementById("menu-toggle");
+const navigation = document.getElementById("navigation");
 
-    if (year) {
-        year.textContent = new Date().getFullYear();
-    }
+if (menuToggle && navigation) {
 
+    menuToggle.addEventListener("click", () => {
 
-    /* =================================
-       COSMIC UNIVERSE ANIMATION
-    ================================= */
+        const isOpen = navigation.classList.toggle("active");
 
-    const canvas = document.getElementById("cosmic-canvas");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
 
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-
-    if (!ctx) return;
-
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (reducedMotion) return;
-
-    let width;
-    let height;
-    let stars = [];
-    let particles = [];
-    let animationFrame;
-
-    const isMobile = window.innerWidth <= 768;
-
-    const starCount = isMobile ? 65 : 120;
-    const particleCount = isMobile ? 24 : 48;
-
-    /* RESIZE CANVAS */
-
-    function resizeCanvas() {
-
-        const hero = canvas.parentElement;
-
-        width = hero.clientWidth;
-        height = hero.clientHeight;
-
-        const pixelRatio = Math.min(
-            window.devicePixelRatio || 1,
-            2
+        menuToggle.setAttribute(
+            "aria-label",
+            isOpen ? "Close navigation" : "Open navigation"
         );
 
-        canvas.width = width * pixelRatio;
-        canvas.height = height * pixelRatio;
-
-        ctx.setTransform(
-            pixelRatio, 0, 0,
-            pixelRatio, 0, 0
-        );
-
-        createStars();
-        createParticles();
-    }
-
-
-    /* CREATE STARS */
-
-    function createStars() {
-
-        stars = [];
-
-        for (let i = 0; i < starCount; i++) {
-
-            stars.push({
-
-                x: Math.random() * width,
-                y: Math.random() * height,
-
-                radius: Math.random() * 1.5 + 0.3,
-
-                opacity: Math.random() * 0.7 + 0.2,
-
-                speed: Math.random() * 0.25 + 0.05,
-
-                phase: Math.random() * Math.PI * 2
-
-            });
-        }
-    }
-
-
-    /* CREATE GEOMETRIC PARTICLES */
-
-    function createParticles() {
-
-        particles = [];
-
-        for (let i = 0; i < particleCount; i++) {
-
-            particles.push({
-
-                x: Math.random() * width,
-                y: Math.random() * height,
-
-                vx: (Math.random() - 0.5) * 0.35,
-                vy: (Math.random() - 0.5) * 0.35,
-
-                radius: Math.random() * 1.8 + 1
-
-            });
-        }
-    }
-
-
-    /* DRAW STARFIELD */
-
-    function drawStars(time) {
-
-        stars.forEach(function (star) {
-
-            const twinkle =
-                0.5 + Math.sin(time * 0.001 + star.phase) * 0.3;
-
-            ctx.beginPath();
-
-            ctx.arc(
-                star.x,
-                star.y,
-                star.radius,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle =
-                "rgba(190, 225, 255, " +
-                star.opacity * twinkle +
-                ")";
-
-            ctx.fill();
-
-            star.y -= star.speed;
-
-            if (star.y < 0) {
-                star.y = height;
-                star.x = Math.random() * width;
-            }
-
-        });
-    }
-
-
-    /* DRAW ORBITAL GEOMETRY */
-
-    function drawOrbits(time) {
-
-        const centerX = width * 0.72;
-        const centerY = height * 0.5;
-
-        const baseRadius = Math.min(width, height) * 0.22;
-
-        ctx.save();
-
-        ctx.translate(centerX, centerY);
-
-        ctx.rotate(time * 0.00008);
-
-        const orbitAngles = [0, 60, 120];
-
-        orbitAngles.forEach(function (angle) {
-
-            ctx.save();
-
-            ctx.rotate(angle * Math.PI / 180);
-
-            ctx.beginPath();
-
-            ctx.ellipse(
-                0,
-                0,
-                baseRadius * 1.6,
-                baseRadius * 0.55,
-                0,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.strokeStyle =
-                "rgba(60, 170, 255, 0.25)";
-
-            ctx.lineWidth = 1;
-
-            ctx.stroke();
-
-            ctx.restore();
-
-        });
-
-        /* Central glowing point */
-
-        const glow = ctx.createRadialGradient(
-            0, 0, 1,
-            0, 0, baseRadius * 0.65
-        );
-
-        glow.addColorStop(
-            0,
-            "rgba(50, 180, 255, 0.18)"
-        );
-
-        glow.addColorStop(
-            1,
-            "rgba(0, 30, 100, 0)"
-        );
-
-        ctx.fillStyle = glow;
-
-        ctx.beginPath();
-
-        ctx.arc(
-            0,
-            0,
-            baseRadius * 0.65,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fill();
-
-        ctx.restore();
-    }
-
-
-    /* DRAW POLYGONAL NETWORK */
-
-    function drawGeometry() {
-
-        for (let i = 0; i < particles.length; i++) {
-
-            const particle = particles[i];
-
-            particle.x += particle.vx;
-            particle.y += particle.vy;
-
-            if (particle.x < 0 || particle.x > width) {
-                particle.vx *= -1;
-            }
-
-            if (particle.y < 0 || particle.y > height) {
-                particle.vy *= -1;
-            }
-
-            /* Draw geometric points */
-
-            ctx.beginPath();
-
-            ctx.arc(
-                particle.x,
-                particle.y,
-                particle.radius,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle = "rgba(65, 190, 255, 0.8)";
-
-            ctx.fill();
-
-            /* Connect nearby points */
-
-            for (let j = i + 1; j < particles.length; j++) {
-
-                const other = particles[j];
-
-                const dx = particle.x - other.x;
-                const dy = particle.y - other.y;
-
-                const distance = Math.sqrt(
-                    dx * dx + dy * dy
-                );
-
-                const maxDistance = isMobile ? 105 : 145;
-
-                if (distance < maxDistance) {
-
-                    const opacity =
-                        (1 - distance / maxDistance) * 0.35;
-
-                    ctx.beginPath();
-
-                    ctx.moveTo(
-                        particle.x,
-                        particle.y
-                    );
-
-                    ctx.lineTo(
-                        other.x,
-                        other.y
-                    );
-
-                    ctx.strokeStyle =
-                        "rgba(55, 160, 255, " + opacity + ")";
-
-                    ctx.lineWidth = 0.8;
-
-                    ctx.stroke();
-
-                }
-            }
-        }
-    }
-
-
-    /* MAIN ANIMATION LOOP */
-
-    function animate(time) {
-
-        ctx.clearRect(0, 0, width, height);
-
-        drawStars(time);
-
-        drawOrbits(time);
-
-        drawGeometry();
-
-        animationFrame = requestAnimationFrame(animate);
-    }
-
-
-    /* START ANIMATION */
-
-    resizeCanvas();
-
-    animationFrame = requestAnimationFrame(animate);
-
-    window.addEventListener("resize", function () {
-
-        cancelAnimationFrame(animationFrame);
-
-        resizeCanvas();
-
-        animationFrame = requestAnimationFrame(animate);
+        menuToggle.textContent = isOpen ? "✕" : "☰";
 
     });
 
-});
+    navigation.querySelectorAll("a").forEach(link => {
+
+        link.addEventListener("click", () => {
+
+            navigation.classList.remove("active");
+
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Open navigation");
+
+            menuToggle.textContent = "☰";
+
+        });
+
+    });
+
+    document.addEventListener("click", event => {
+
+        const clickedInsideMenu = navigation.contains(event.target);
+        const clickedToggle = menuToggle.contains(event.target);
+
+        if (!clickedInsideMenu && !clickedToggle) {
+
+            navigation.classList.remove("active");
+
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Open navigation");
+
+            menuToggle.textContent = "☰";
+
+        }
+
+    });
+
+}
+
+
+/* =========================================
+   AUTOMATIC COPYRIGHT YEAR
+========================================= */
+
+const currentYear = document.getElementById("current-year");
+
+if (currentYear) {
+    currentYear.textContent = new Date().getFullYear();
+}
+
+
+/* =========================================
+   RESPONSIVE COSMIC CANVAS
+========================================= */
+
+const canvas = document.getElementById("cosmic-canvas");
+
+if (canvas) {
+
+    const ctx = canvas.getContext("2d", {
+        alpha: true
+    });
+
+    if (ctx) {
+
+        let width = 0;
+        let height = 0;
+        let stars = [];
+        let animationFrame = null;
+        let lastFrame = 0;
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
+        const isSmallScreen = () => window.innerWidth <= 768;
+
+        const random = (min, max) => {
+            return Math.random() * (max - min) + min;
+        };
+
+
+        /* CREATE STARS */
+
+        function createStars() {
+
+            stars = [];
+
+            const area = width * height;
+
+            const density = isSmallScreen() ? 12500 : 8500;
+
+            const maxStars = isSmallScreen() ? 65 : 150;
+
+            const starCount = Math.min(
+                maxStars,
+                Math.max(25, Math.floor(area / density))
+            );
+
+            for (let i = 0; i < starCount; i++) {
+
+                stars.push({
+
+                    x: random(0, width),
+                    y: random(0, height),
+
+                    radius: random(0.4, 1.5),
+
+                    opacity: random(0.2, 0.9),
+
+                    speed: random(0.08, 0.35),
+
+                    twinkle: random(0.005, 0.018),
+
+                    direction: Math.random() > 0.5 ? 1 : -1
+
+                });
+
+            }
+
+        }
+
+
+        /* RESIZE CANVAS */
+
+        function resizeCanvas() {
+
+            const hero = canvas.closest(".hero");
+
+            if (!hero) return;
+
+            const rect = hero.getBoundingClientRect();
+
+            width = Math.max(1, rect.width);
+            height = Math.max(1, rect.height);
+
+            /*
+               Limit pixel density on mobile.
+               This prevents the canvas from consuming
+               excessive processing power.
+            */
+
+            const pixelRatio = Math.min(
+                window.devicePixelRatio || 1,
+                isSmallScreen() ? 1.25 : 1.75
+            );
+
+            canvas.width = Math.round(width * pixelRatio);
+            canvas.height = Math.round(height * pixelRatio);
+
+            canvas.style.width = "100%";
+            canvas.style.height = "100%";
+
+            ctx.setTransform(
+                pixelRatio,
+                0,
+                0,
+                pixelRatio,
+                0,
+                0
+            );
+
+            createStars();
+
+            drawStaticStars();
+
+        }
+
+
+        /* DRAW STATIC BACKGROUND */
+
+        function drawStaticStars() {
+
+            ctx.clearRect(0, 0, width, height);
+
+            stars.forEach(star => {
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    star.x,
+                    star.y,
+                    star.radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle = `rgba(190, 215, 255, ${star.opacity})`;
+
+                ctx.fill();
+
+            });
+
+        }
+
+
+        /* ANIMATE STARS */
+
+        function animate(timestamp) {
+
+            if (document.hidden) {
+                animationFrame = null;
+                return;
+            }
+
+            /*
+               Limit animation to approximately
+               30 frames per second on smaller screens.
+            */
+
+            const frameInterval = isSmallScreen() ? 33 : 20;
+
+            if (timestamp - lastFrame < frameInterval) {
+
+                animationFrame = requestAnimationFrame(animate);
+
+                return;
+
+            }
+
+            lastFrame = timestamp;
+
+            ctx.clearRect(0, 0, width, height);
+
+            stars.forEach(star => {
+
+                if (!reducedMotion.matches) {
+
+                    star.y -= star.speed;
+
+                    star.opacity += star.twinkle * star.direction;
+
+                    if (star.opacity >= 0.95) {
+
+                        star.opacity = 0.95;
+                        star.direction = -1;
+
+                    }
+
+                    if (star.opacity <= 0.2) {
+
+                        star.opacity = 0.2;
+                        star.direction = 1;
+
+                    }
+
+                    if (star.y < 0) {
+
+                        star.y = height;
+                        star.x = random(0, width);
+
+                    }
+
+                }
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    star.x,
+                    star.y,
+                    star.radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle =
+                    `rgba(190, 215, 255, ${star.opacity})`;
+
+                ctx.fill();
+
+            });
+
+            animationFrame = requestAnimationFrame(animate);
+
+        }
+
+
+        /* START ANIMATION */
+
+        function startAnimation() {
+
+            if (animationFrame !== null) return;
+
+            if (reducedMotion.matches) {
+
+                drawStaticStars();
+
+                return;
+
+            }
+
+            lastFrame = 0;
+
+            animationFrame = requestAnimationFrame(animate);
+
+        }
+
+
+        /* STOP ANIMATION */
+
+        function stopAnimation() {
+
+            if (animationFrame !== null) {
+
+                cancelAnimationFrame(animationFrame);
+
+                animationFrame = null;
+
+            }
+
+        }
+
+
+        /* HANDLE SCREEN VISIBILITY */
+
+        document.addEventListener("visibilitychange", () => {
+
+            if (document.hidden) {
+
+                stopAnimation();
+
+            } else {
+
+                startAnimation();
+
+            }
+
+        });
+
+
+        /* HANDLE SCREEN RESIZING */
+
+        let resizeTimer;
+
+        window.addEventListener("resize", () => {
+
+            clearTimeout(resizeTimer);
+
+            resizeTimer = setTimeout(() => {
+
+                resizeCanvas();
+
+                stopAnimation();
+
+                startAnimation();
+
+            }, 120);
+
+        });
+
+
+        /* HANDLE DEVICE ORIENTATION CHANGES */
+
+        window.addEventListener("orientationchange", () => {
+
+            setTimeout(() => {
+
+                resizeCanvas();
+
+                stopAnimation();
+
+                startAnimation();
+
+            }, 250);
+
+        });
+
+
+        /* HANDLE REDUCED MOTION SETTINGS */
+
+        if (reducedMotion.addEventListener) {
+
+            reducedMotion.addEventListener("change", () => {
+
+                stopAnimation();
+
+                drawStaticStars();
+
+                startAnimation();
+
+            });
+
+        }
+
+
+        /* INITIALISE */
+
+        resizeCanvas();
+
+        startAnimation();
+
+    }
+
+}
